@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICT项目收益测算计算器</title>
+<style>
+:root{
+  --bg:#f2f5f9;--panel:#fff;--panel-2:#f8fafc;--text:#14213d;--muted:#64748b;
+  --line:#e2e8f0;--primary:#0b63ce;--primary-dark:#084a9c;--primary-soft:#e8f1fd;
+  --success:#0f8a5f;--success-soft:#e7f7f0;--danger:#d92d20;--danger-soft:#fef3f2;
+  --warning:#b54708;--warning-soft:#fffaeb;--radius:12px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5}
+.topbar{background:#0b2a4a;color:#fff}
+.topbar-inner{max-width:1320px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{width:44px;height:44px;border-radius:10px;background:var(--primary);display:grid;place-items:center;font-weight:700;letter-spacing:.5px}
+h1{font-size:20px;margin:0;font-weight:600}
+.topbar p{margin:2px 0 0;color:#b9c7d8;font-size:12px}
+.topbar-note{color:#cfdae7;font-size:12px;border:1px solid rgba(255,255,255,.18);padding:6px 10px;border-radius:999px}
+.layout{max-width:1360px;margin:0 auto;padding:24px;display:grid;grid-template-columns:440px minmax(0,1fr);gap:20px;align-items:start}
+.panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+.limits-card{grid-column:1}
+.card,.result-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card-head{margin-bottom:14px}
+.card-head h2{font-size:15px;margin:0 0 4px}
+.card-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.section-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:14px}
+.section-title::before{content:"";width:3px;height:14px;background:var(--primary);border-radius:2px}
+.form-row{margin-bottom:14px}
+.form-row:last-child{margin-bottom:0}
+.label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.hint{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.input-group{display:flex;align-items:center;gap:6px;min-width:0}
+.input-group input{flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--text);background:#fff;font-variant-numeric:tabular-nums}
+.input-group .unit{flex-shrink:0;color:var(--muted);font-size:12px;user-select:none;white-space:nowrap}
+.rate-sel{flex-shrink:0;height:38px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--text);background:#fff;cursor:pointer;padding:0 6px;min-width:92px}
+.pct-cell{display:flex;align-items:center;gap:4px}
+.pct-cell input{width:84px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-variant-numeric:tabular-nums;background:#fff}
+.pct-unit{color:var(--muted);font-size:12px;flex-shrink:0}
+.schedule-total{margin-top:10px;font-size:12px;color:var(--muted)}
+.schedule-total .ok{color:#0f9f6e;font-weight:600}
+.schedule-total .warn{color:#d97706;font-weight:600}
+.mini-table{width:100%;border-collapse:collapse}
+.mini-table th,.mini-table td{padding:7px 8px;text-align:left;font-size:12px;border-bottom:1px solid #edf2f7}
+.mini-table th:first-child,.mini-table td:first-child{width:auto}
+input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(11,99,206,.12)}
+.seg{display:flex;background:#f1f5f9;border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 10px;border-radius:7px;font-size:12px;color:var(--muted);cursor:pointer;font-weight:500;white-space:nowrap}
+.seg button.active{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(16,24,40,.08)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.readonly-chip{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 12px;border:1px dashed var(--line);border-radius:8px;background:var(--panel-2);font-size:13px;color:var(--text)}
+.readonly-chip span{color:var(--muted);font-size:11px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{position:relative;display:inline-block;width:42px;height:24px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.2s;cursor:pointer}
+.slider::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked + .slider{background:var(--primary)}
+.switch input:checked + .slider::before{transform:translateX(18px)}
+.btn{height:42px;border:0;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:#fff;border:1px solid var(--line);color:var(--text)}
+.btn-secondary:hover{background:var(--panel-2)}
+.button-row{display:flex;gap:10px;margin-top:16px}
+.button-row .btn-primary{flex:1}
+.btn-small{height:30px;padding:0 10px;font-size:12px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--text)}
+.btn-small:hover{background:var(--panel-2)}
+.split-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.split-row label{font-size:11px;color:var(--muted);white-space:nowrap}
+.split-row input{width:110px;height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px;text-align:right;font-size:12px}
+.mini-table{width:100%;border-collapse:collapse;font-size:13px}
+.mini-table th,.mini-table td{padding:7px 10px;border-bottom:1px solid #edf2f7}
+.mini-table th{background:var(--panel-2);color:var(--muted);font-size:12px;text-align:left;font-weight:500}
+.mini-table input{width:100%;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.mini-table input:focus{border-color:var(--primary)}
+.schedule-total{margin-top:10px;font-size:12px;color:var(--muted);text-align:right}
+.schedule-total strong{color:var(--text);font-size:14px}
+.result-panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+.placeholder{text-align:center;padding:70px 24px}
+.placeholder-icon{width:56px;height:56px;border-radius:16px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:24px;font-weight:700;margin:0 auto 16px}
+.placeholder h2{font-size:17px;margin:0 0 6px}
+.placeholder p{margin:0;color:var(--muted);font-size:13px}
+.hero{border-radius:var(--radius);padding:22px;color:#fff;background:linear-gradient(135deg,#0b2a4a,#0b63ce);box-shadow:var(--shadow)}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);padding:4px 9px;border-radius:999px;font-size:12px;margin-bottom:10px}
+.hero-label{font-size:12px;color:#c7d8ee;letter-spacing:.5px}
+.hero-value{font-size:38px;font-weight:700;line-height:1.15;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.hero-unit{font-size:15px;font-weight:500;color:#cfdae7;margin-left:4px}
+.hero-sub{font-size:12px;color:#d7e5f5;line-height:1.6}
+.banner{border-radius:10px;padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:flex-start;line-height:1.6}
+.banner.success{background:var(--success-soft);color:#065f46;border:1px solid #b7ebd6}
+.banner.danger{background:var(--danger-soft);color:#991b1b;border:1px solid #fecaca}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:var(--shadow)}
+.kpi-label{font-size:12px;color:var(--muted)}
+.kpi-value{font-size:22px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.result-card h2{font-size:15px;margin:0 0 12px}
+.constraint-table{width:100%;border-collapse:collapse;font-size:13px}
+.constraint-table th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.constraint-table td{padding:10px;border-bottom:1px solid #edf2f7;font-variant-numeric:tabular-nums}
+.constraint-table tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.pass{background:var(--success-soft);color:var(--success)}
+.badge.fail{background:var(--danger-soft);color:var(--danger)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.data-table{width:100%;min-width:880px;border-collapse:collapse;font-size:12px}
+.data-table th{background:#f1f5f9;color:#475569;font-weight:600;padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);position:sticky;top:0}
+.data-table th:first-child,.data-table td:first-child{text-align:left}
+.data-table td{padding:8px 10px;text-align:right;border-bottom:1px solid #edf2f7;white-space:nowrap;font-variant-numeric:tabular-nums}
+.data-table tbody tr:nth-child(even){background:var(--panel-2)}
+.data-table tr.total td{font-weight:700;border-top:1px solid #cbd5e1;background:#fff}
+.data-table .neg{color:var(--danger)}
+.notes{font-size:12px;color:var(--muted);line-height:1.8;margin:0;padding-left:18px}
+.notes li{margin-bottom:4px}
+.small-note{font-size:11px;color:var(--warning);background:var(--warning-soft);border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;margin-bottom:2px}
+.footer{max-width:1320px;margin:0 auto;padding:0 24px 32px;color:#94a3b8;font-size:11px}
+.sub-title{font-size:12px;color:var(--muted);margin:-4px 0 12px}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.layout{padding:16px}.topbar-inner{padding:16px}.hero-value{font-size:30px}.kpi-grid{grid-template-columns:1fr}.seg button{font-size:11px;padding:8px 6px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">ICT</div>
+      <div>
+        <h1>ICT项目收益测算计算器</h1>
+        <p>按收入测算最大支出 / 按支出测算最低收入</p>
+      </div>
+    </div>
+    <div class="topbar-note">金额单位：万元 · 协议期合计 · 不含税</div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel">
+    <div class="card">
+      <div class="section-title">项目设置</div>
+      <div class="form-row">
+        <label class="label">项目类型</label>
+        <div class="seg" id="projectTypeSeg">
+          <button data-value="nonAdvance" class="active">非垫资类</button>
+          <button data-value="advance">垫资类</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="label">项目模式</label>
+        <div class="seg" id="modeSeg">
+          <button data-value="coop" class="active">合作服务模式</button>
+          <button data-value="invest">投资模式</button>
+        </div>
+        <p class="hint" id="modeHint"></p>
+      </div>
+      <div class="form-row">
+        <label class="label">协议期</label>
+        <div class="input-group">
+          <input id="yearsInput" aria-label="协议期" type="number" min="1" max="20" step="1" value="5">
+          <span class="unit">年</span>
+        </div>
+      </div>
+      <div class="form-row" id="highValueRow" style="display:none">
+        <div class="switch-row">
+          <label class="label" style="margin:0">是否高价值项目</label>
+          <label class="switch"><input type="checkbox" id="highValueCheck" aria-label="是否高价值项目"><span class="slider"></span></label>
+        </div>
+        <p class="hint">高价值项目采用下方可调整的净现值率、CT收入占比和实际支出折算要求。</p>
+      </div>
+      <div class="form-row">
+        <label class="label">折现率</label>
+        <div class="readonly-chip">4.00%<span>按年末折现</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">测算方向与金额</div>
+      <div class="form-row">
+        <label class="label">测算方向</label>
+        <div class="seg" id="directionSeg">
+          <button data-value="revToCost" class="active">收入 → 最大支出</button>
+          <button data-value="costToRev">支出 → 最低收入</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="label">CT收入（协议期合计，含税）</label>
+        <div class="input-group">
+          <input id="ctRevenueInput" aria-label="CT收入" type="number" min="0" step="0.01" value="0">
+          <span class="unit">万元</span>
+          <select id="ctRevRateSel" aria-label="CT收入税率" class="rate-sel">
+            <option value="0.06" selected>税率 6%</option>
+            <option value="0.09">税率 9%</option>
+          </select>
+        </div>
+        <p class="hint">手工填写含税金额，默认 0；系统按不含税测算。</p>
+      </div>
+      <div class="form-row">
+        <label class="label">CT支出（协议期合计，含税）</label>
+        <div class="input-group">
+          <input id="ctCostInput" aria-label="CT支出" type="number" min="0" step="0.01" value="0">
+          <span class="unit">万元</span>
+          <select id="ctCostRateSel" aria-label="CT支出税率" class="rate-sel">
+            <option value="0.06" selected>税率 6%</option>
+            <option value="0.09">税率 9%</option>
+          </select>
+        </div>
+        <p class="hint">手工填写含税金额，默认 0；不参与高价值项目折算。</p>
+      </div>
+      <div class="form-row" id="itRevenueRow">
+        <label class="label">IT收入（协议期合计，含税）</label>
+        <div class="input-group">
+          <input id="itRevenueInput" aria-label="IT收入" type="number" min="0" step="0.01" value="0">
+          <span class="unit">万元</span>
+          <select id="itRevRateSel" aria-label="IT收入税率" class="rate-sel">
+            <option value="0.06" selected>税率 6%</option>
+            <option value="0.09">税率 9%</option>
+          </select>
+        </div>
+        <p class="hint">已知 IT 收入（含税），系统反推可承受的最大 IT 支出（含税）。</p>
+      </div>
+      <div class="form-row" id="itCostRow" style="display:none">
+        <label class="label" id="itCostLabel">IT支出（测算，协议期合计，含税）</label>
+        <div class="input-group">
+          <input id="itCostInput" aria-label="IT测算支出" type="number" min="0" step="0.01" value="0">
+          <span class="unit">万元</span>
+          <select id="itCostRateSel" aria-label="IT支出税率" class="rate-sel">
+            <option value="0.01">税率 1%</option>
+            <option value="0.03">税率 3%</option>
+            <option value="0.06" selected>税率 6%</option>
+            <option value="0.09">税率 9%</option>
+            <option value="0.13">税率 13%</option>
+          </select>
+        </div>
+        <p class="hint" id="itCostHint">实际IT支出 = 测算支出。</p>
+      </div>
+      <div class="form-row" id="depLifeRow" style="display:none">
+        <label class="label">IT资产折旧年限</label>
+        <div class="input-group">
+          <input id="depLifeInput" aria-label="IT资产折旧年限" type="number" min="1" max="20" step="1" value="5">
+          <span class="unit">年</span>
+        </div>
+        <p class="hint">直线法折旧；仅影响会计利润，不计所得税，不影响现金流。</p>
+      </div>
+    </div>
+
+    <div class="card" id="revScheduleSection" style="display:none">
+      <div class="section-title">分年IT收入比例</div>
+      <p class="sub-title">垫资类项目：IT收入按下表比例分年确认；权重加和非零时会自动归一化。</p>
+      <div class="split-row">
+        <label>等比例分配</label>
+        <button class="btn-small" id="revSplitBtn" type="button">自动均分</button>
+      </div>
+      <div class="table-wrap" style="border:0">
+        <table class="mini-table">
+          <thead><tr><th style="width:34%">年份</th><th>占比（%）</th></tr></thead>
+          <tbody id="revScheduleBody"></tbody>
+        </table>
+      </div>
+      <div class="schedule-total">合计：<strong id="revScheduleSum">0</strong></div>
+    </div>
+
+    <div class="card" id="scheduleSection" style="display:none">
+      <div class="section-title">分年IT支出（测算）占比</div>
+      <p class="sub-title" id="scheduleHint">垫资类合作服务模式：按实际用款节奏手填各年占比（%）。</p>
+      <div class="split-row">
+        <label>等比例分配</label>
+        <button class="btn-small" id="costSplitBtn" type="button">自动均分</button>
+      </div>
+      <div class="table-wrap" style="border:0">
+        <table class="mini-table">
+          <thead><tr><th style="width:34%">年份</th><th>占比（%）</th></tr></thead>
+          <tbody id="costScheduleBody"></tbody>
+        </table>
+      </div>
+      <div class="schedule-total">合计：<strong id="costScheduleSum">0</strong></div>
+    </div>
+
+
+    <div class="card">
+      <div class="button-row">
+        <button class="btn btn-primary" id="runBtn" type="button">开始测算</button>
+        <button class="btn btn-secondary" id="exportBtn" type="button">导出结果</button>
+        <button class="btn btn-secondary" id="resetBtn" type="button">重置</button>
+      </div>
+      <p class="hint" style="margin-top:12px">测算结果为满足全部约束的边界值；实际签约建议留出安全余量。</p>
+    </div>
+  </section>
+
+  <section class="result-panel" id="resultPanel"></section>
+    <div class="card limits-card">
+      <div class="section-title">管控要求</div>
+      <p class="hint">管理员可修改并保存统一管控要求；回收期留空时按协议期判断。</p>
+      <div class="form-row"><label class="label" for="limitItMargin">IT毛利率下限（≥）</label><div class="input-group"><input id="limitItMargin" type="number" disabled min="-1000" max="100" step="0.01" value="3"><span class="unit">%</span></div></div>
+      <div class="form-row"><label class="label" for="limitOverallMargin">整体毛利率下限（≥，合作服务模式）</label><div class="input-group"><input id="limitOverallMargin" type="number" disabled min="-1000" max="100" step="0.01" value="8"><span class="unit">%</span></div></div>
+      <div class="form-row"><label class="label" for="limitNpvr">净现值率下限（&gt;，普通项目）</label><div class="input-group"><input id="limitNpvr" type="number" disabled min="-100" max="1000" step="0.01" value="0"><span class="unit">%</span></div></div>
+      <div class="form-row"><label class="label" for="limitHighNpvr">净现值率下限（&gt;，高价值项目）</label><div class="input-group"><input id="limitHighNpvr" type="number" disabled min="-100" max="1000" step="0.01" value="12"><span class="unit">%</span></div></div>
+      <div class="form-row"><label class="label" for="limitIrr">内部收益率下限（≥，投资模式）</label><div class="input-group"><input id="limitIrr" type="number" disabled min="-99" max="1000" step="0.01" value="4"><span class="unit">%</span></div></div>
+      <div class="form-row"><label class="label" for="limitCtShare">CT收入占比下限（&gt;，高价值项目）</label><div class="input-group"><input id="limitCtShare" type="number" disabled min="0" max="100" step="0.01" value="10"><span class="unit">%</span></div></div>
+      <div class="form-row"><label class="label" for="limitPayback">回收期上限（&lt;）</label><div class="input-group"><input id="limitPayback" type="number" disabled min="0.01" max="100" step="0.01" placeholder="默认同协议期"><span class="unit">年</span></div><p class="hint">合作模式使用静态回收期；投资模式使用动态回收期。</p></div>
+      <div class="form-row"><label class="label" for="limitFactor">高价值项目实际IT支出折算比例</label><div class="input-group"><input id="limitFactor" type="number" disabled min="0" max="200" step="0.01" value="94"><span class="unit">%</span></div></div>
+      <button class="btn-small" id="saveLimits" type="button" hidden>保存管控要求</button><p class="hint" id="limitsStatus">正在加载管控要求…</p>
+    </div>
+</main>
+
+<footer class="footer">
+  本计算器按协议期总额、不含税口径测算，仅用于项目预评估；最终结论以正式评审和财务口径为准。
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clampInt = (v, min = 1, max = 20) => {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min;
+};
+const num = (v, fallback = 0) => {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : fallback;
+};
+const fmtMoney = (v, digits = 2) => {
+  if (v === Infinity) return '∞';
+  if (v === -Infinity) return '-∞';
+  if (!Number.isFinite(v)) return '—';
+  return v.toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+};
+const fmtPct = (v) => {
+  if (v === Infinity) return '∞';
+  if (v === -Infinity) return '-∞';
+  if (!Number.isFinite(v)) return '—';
+  return (v * 100).toFixed(2) + '%';
+};
+const fmtYears = (v) => {
+  if (v === Infinity) return '∞';
+  if (!Number.isFinite(v)) return '—';
+  const t = Math.floor(v * 100) / 100;
+  return t.toFixed(2) + ' 年';
+};
+
+const state = {
+  projectType: 'nonAdvance',
+  mode: 'coop',
+  years: 5,
+  highValue: false,
+  direction: 'revToCost',
+  // 税率（小数）
+  itRevRate: 0.06,     // IT收入税率 6%
+  ctRevRate: 0.06,     // CT收入税率 6%
+  itCostRate: 0.06,    // IT支出税率 6%
+  ctCostRate: 0.06,    // CT支出税率 6%
+  // 含税金额（用户输入）
+  ctRevenue: 0,
+  ctCost: 0,
+  itRevenue: 0,
+  itCost: 0,
+  depLife: 5,
+  revSchedule: [0, 0, 0, 0, 0],   // 垫资模式 IT收入分年权重
+  costSchedule: [0, 0, 0, 0, 0],  // 垫资合作模式 IT支出分年权重
+  lastResult: null
+};
+
+function buildModel(cfg) {
+  const years = cfg.years;
+  const factor = cfg.highValue ? getLimits(cfg).factor : 1;
+
+  // 含税 → 不含税：反推净额，内部计算全程用不含税
+  const itRevInput = Math.max(0, cfg.itRevenue || 0);      // 含税 IT收入
+  const ctRevInput = Math.max(0, cfg.ctRevenue || 0);      // 含税 CT收入
+  const nominalITInput = Math.max(0, cfg.nominalIT || 0);  // 含税 IT测算支出（求解变量）
+  const ctCostInput = Math.max(0, cfg.ctCost || 0);        // 含税 CT支出
+
+  const itRevRate = cfg.itRevRate || 0;     // 6% / 9%
+  const ctRevRate = cfg.ctRevRate || 0;     // 6% / 9%
+  const itCostRate = cfg.itCostRate || 0;   // 1% / 3% / 6% / 9% / 13%
+  const ctCostRate = cfg.ctCostRate || 0;   // 6% / 9%
+
+  const itRev = itRevInput / (1 + itRevRate);      // 不含税
+  const ctRev = ctRevInput / (1 + ctRevRate);      // 不含税
+  const nominalIT = nominalITInput / (1 + itCostRate);  // 不含税测算支出
+  const ctCost = ctCostInput / (1 + ctCostRate);  // 不含税 CT支出
+  const actualIT = nominalIT * factor;
+
+  const totalRev = itRev + ctRev;        // 不含税收入合计
+  const totalCost = nominalIT + ctCost;  // 不含税支出合计
+
+  // 含税/不含税/税金 分解（展示用）
+  const inputTotalRev = itRevInput + ctRevInput;
+  const inputTotalCost = nominalITInput + ctCostInput;
+  const taxITRev = itRevInput - itRev;
+  const taxCTRev = ctRevInput - ctRev;
+  const taxITCost = nominalITInput - nominalIT;
+  const taxCTCost = ctCostInput - ctCost;
+  const totalTaxOut = taxITRev + taxCTRev;
+  const totalTaxIn = taxITCost + taxCTCost;
+
+  // 先按均匀初始化，后面垫资模式会覆盖
+  const revIT = new Array(years).fill(itRev / years);
+  const revCT = new Array(years).fill(ctRev / years);
+  const costITNominal = new Array(years).fill(0);
+  const costITActual = new Array(years).fill(0);
+  const costCT = new Array(years).fill(0);
+
+  // 垫资模式：IT收入按 revSchedule 分年权重分配
+  if (cfg.projectType === 'advance') {
+    const raw = cfg.revSchedule && cfg.revSchedule.length === years ? cfg.revSchedule : null;
+    if (raw) {
+      const weights = raw.map(v => Math.max(0, Number(v) || 0));
+      const sumW = weights.reduce((a, b) => a + b, 0);
+      if (sumW > 0) {
+        for (let t = 0; t < years; t++) revIT[t] = itRev * weights[t] / sumW;
+      }
+    }
+  }
+
+  if (cfg.mode === 'invest') {
+    // 投资模式：IT/CT支出全部第一年
+    costITNominal[0] = nominalIT;
+    costITActual[0] = actualIT;
+    costCT[0] = ctCost;
+  } else if (cfg.projectType === 'nonAdvance') {
+    // 非垫资合作：支出均匀
+    for (let t = 0; t < years; t++) {
+      costITNominal[t] = nominalIT / years;
+      costITActual[t] = actualIT / years;
+      costCT[t] = ctCost / years;
+    }
+  } else {
+    // 垫资合作：IT支出按 costSchedule 分年权重分配
+    const raw = cfg.costSchedule && cfg.costSchedule.length === years ? cfg.costSchedule : new Array(years).fill(1);
+    const weights = raw.map(v => Math.max(0, Number(v) || 0));
+    const sumW = weights.reduce((a, b) => a + b, 0);
+    for (let t = 0; t < years; t++) {
+      const w = sumW > 0 ? weights[t] / sumW : 1 / years;
+      costITNominal[t] = nominalIT * w;
+      costITActual[t] = actualIT * w;
+      costCT[t] = ctCost / years;
+    }
+  }
+
+  const dep = new Array(years).fill(0);
+  if (cfg.mode === 'invest') {
+    const annual = nominalIT / cfg.depLife;
+    for (let t = 0; t < years; t++) {
+      if (t < cfg.depLife) dep[t] = annual;
+    }
+  }
+
+  const rev = revIT.map((v, t) => v + revCT[t]);
+  const cost = costITNominal.map((v, t) => v + costCT[t]);
+  const profit = rev.map((v, t) => cfg.mode === 'invest' ? v - dep[t] - costCT[t] : v - cost[t]);
+  const cf = rev.map((v, t) => v - cost[t]);
+  const discount = cfg.discount || 0.04;
+  const pvCF = cf.map((v, t) => v / Math.pow(1 + discount, t + 1));
+  const cum = [];
+  const cumD = [];
+  let c = 0, cd = 0;
+  for (let t = 0; t < years; t++) {
+    c += cf[t]; cd += pvCF[t];
+    cum.push(c); cumD.push(cd);
+  }
+
+  return {
+    years, revIT, revCT, rev, costITNominal, costITActual, costCT, cost, dep, profit, cf, pvCF, cum, cumD,
+    totalRev, totalCost, actualIT, nominalIT, factor,
+    // 含税 / 不含税 / 税金分解（展示用）
+    itRev, ctRev, ctCost,  // 不含税基础金额
+    inputTotalRev, inputTotalCost,
+    itRevInput, ctRevInput, nominalITInput, ctCostInput,
+    taxITRev, taxCTRev, taxITCost, taxCTCost,
+    totalTaxOut, totalTaxIn,
+    itRevRate, ctRevRate, itCostRate, ctCostRate
+  };
+}
+
+function getLimits(cfg) {
+  const l = cfg.limits || {};
+  return {itMargin:l.itMargin ?? 0.03, overallMargin:l.overallMargin ?? 0.08,
+    npvr:l.npvr ?? 0, highNpvr:l.highNpvr ?? 0.12, irr:l.irr ?? 0.04,
+    ctShare:l.ctShare ?? 0.10, payback:l.payback ?? cfg.years, factor:l.factor ?? 0.94};
+}
+function computePayback(flows, costs, revenues) {
+  let cum = 0, started = false;
+  for (let t = 0; t < flows.length; t++) {
+    const cost = costs[t], revenue = revenues[t];
+    if (!started && cost === 0 && revenue === 0) continue;
+    const first = !started;
+    started = true;
+    const prev = cum;
+    cum += flows[t];
+    if (cum >= -1e-9) {
+      if (first) {
+        if (revenue > 0) return t + Math.max(0, cost / revenue);
+        return cost > 0 ? Infinity : t;
+      }
+      const denom = flows[t];
+      if (denom > 0) return t + (-prev) / denom;
+      return t;
+    }
+  }
+  return started ? Infinity : 0;
+}
+
+function computeIRR(cf) {
+  const hasNeg = cf.some(v => v < 0);
+  const hasPos = cf.some(v => v > 0);
+  if (!hasNeg && hasPos) return Infinity;
+  if (!hasPos) return -Infinity;
+  const npvAt = (r) => cf.reduce((s, v, i) => s + v / Math.pow(1 + r, i + 1), 0);
+  let lo = -0.9999, hi = 10;
+  let flo = npvAt(lo), fhi = npvAt(hi);
+  if (fhi > 0) return Infinity;
+  if (flo * fhi > 0) {
+    let prevR = lo, prevV = flo;
+    for (let r = -0.99; r <= 10.0001; r += 0.01) {
+      const v = npvAt(r);
+      if (prevV * v <= 0) { lo = prevR; hi = r; flo = prevV; fhi = v; break; }
+      prevR = r; prevV = v;
+    }
+    if (flo * fhi > 0) return NaN;
+  }
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    const fm = npvAt(mid);
+    if (Math.abs(fm) < 1e-8) return mid;
+    if (flo * fm <= 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+  }
+  return (lo + hi) / 2;
+}
+
+function computeMetrics(model, cfg) {
+  const discount = cfg.discount || 0.04;
+  const npv = model.pvCF.reduce((a, b) => a + b, 0);
+  const pvCost = model.cost.reduce((s, v, t) => s + v / Math.pow(1 + discount, t + 1), 0);
+  const npvr = pvCost > 0 ? npv / pvCost : (npv > 0 ? Infinity : 0);
+  // 毛利率、占比 全部用不含税口径
+  const itMargin = model.itRev > 0
+    ? (model.itRev - model.nominalIT) / model.itRev
+    : (model.nominalIT === 0 ? 1 : -Infinity);
+  const overallMargin = model.totalRev > 0 ? (model.totalRev - model.totalCost) / model.totalRev : 0;
+  const ctShare = model.totalRev > 0 ? model.ctRev / model.totalRev : 0;
+  const staticPayback = computePayback(model.cf, model.cost, model.rev);
+  const dynamicPayback = computePayback(
+    model.pvCF,
+    model.cost.map((v, t) => v / Math.pow(1 + discount, t + 1)),
+    model.rev.map((v, t) => v / Math.pow(1 + discount, t + 1))
+  );
+  const irr = cfg.mode === 'invest' ? computeIRR(model.cf) : NaN;
+  return {
+    npv, pvCost, npvr, itMargin, overallMargin, ctShare,
+    staticPayback, dynamicPayback, irr,
+    totalRev: model.totalRev, totalCost: model.totalCost, actualIT: model.actualIT
+  };
+}
+
+function checkFinancial(m, cfg) {
+  const tol = 1e-7;
+  const l = getLimits(cfg);
+  if (!(m.itMargin >= l.itMargin - tol)) return false;
+  const npvThreshold = cfg.highValue ? l.highNpvr : l.npvr;
+  if (!(m.npvr > npvThreshold)) return false;
+  if (cfg.mode === 'coop') {
+    if (!(m.overallMargin >= l.overallMargin - tol)) return false;
+    if (!(m.staticPayback < l.payback - tol)) return false;
+  } else {
+    if (!(m.irr === Infinity || (Number.isFinite(m.irr) && m.irr >= l.irr - tol))) return false;
+    if (!(m.dynamicPayback < l.payback - tol)) return false;
+  }
+  return true;
+}
+
+function evalModel(cfg) {
+  const model = buildModel(cfg);
+  return { model, metrics: computeMetrics(model, cfg) };
+}
+
+function solveMaxCost(cfg) {
+  const factor = cfg.highValue ? getLimits(cfg).factor : 1;
+  // IT毛利 3% 约束下的最大含税IT支出（绝对上界）
+  // 不含税：nominalIT <= 0.97 * itRev
+  // 含税：x / (1+itCostRate) <= 0.97 * cfg.itRevenue / (1+itRevRate)
+  const itRevRate = cfg.itRevRate || 0;
+  const itCostRate = cfg.itCostRate || 0;
+  const maxByMargin = cfg.itRevenue > 0
+    ? (1 - getLimits(cfg).itMargin) * cfg.itRevenue * (1 + itCostRate) / (1 + itRevRate)
+    : 0;
+  const hi = Math.max(0, maxByMargin);
+  const at = (x) => {
+    const c = { ...cfg, nominalIT: x };
+    const { model, metrics } = evalModel(c);
+    return { x, model, metrics, cfg: c };
+  };
+  const ctOk = (m) => !cfg.highValue || m.ctShare > getLimits(cfg).ctShare;
+  const feasible = (x) => checkFinancial(at(x).metrics, cfg);
+
+  if (!feasible(0)) {
+    return { ...at(0), feasible: false, mode: 'maxCost', reason: 'financial' };
+  }
+  let lo = 0, h = hi;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + h) / 2;
+    if (feasible(mid)) lo = mid; else h = mid;
+  }
+  const best = at(lo);
+  const ok = ctOk(best.metrics);
+  return { ...best, feasible: ok, mode: 'maxCost', reason: ok ? null : 'ct' };
+}
+
+function solveMinRevenue(cfg) {
+  const at = (itRev) => {
+    const c = { ...cfg, itRevenue: itRev };
+    const { model, metrics } = evalModel(c);
+    return { itRevenue: itRev, model, metrics, cfg: c };
+  };
+  const financialFeasible = (itRev) => checkFinancial(at(itRev).metrics, cfg);
+  let hi = Math.max(1, (cfg.nominalIT + cfg.ctCost) * 20 + 1);
+  let iter = 0;
+  while (!financialFeasible(hi) && hi < 1e12 && iter < 80) {
+    hi *= 2; iter++;
+  }
+  if (!financialFeasible(hi)) {
+    return { ...at(hi), feasible: false, mode: 'minRevenue', reason: 'financial' };
+  }
+  let lo = 0;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (financialFeasible(mid)) hi = mid; else lo = mid;
+  }
+  const best = at(hi);
+  const ctOk = !cfg.highValue || best.metrics.ctShare > getLimits(cfg).ctShare;
+  return { ...best, feasible: ctOk, mode: 'minRevenue', reason: ctOk ? null : 'ct' };
+}
+
+function fmtStrictPct(value, threshold) {
+  const shown = fmtPct(value);
+  return Number.isFinite(value) && value > threshold && shown === fmtPct(threshold)
+    ? shown + '（高于门槛，四舍五入）' : shown;
+}
+
+function buildConstraintItems(m, cfg, nominal, actualIT) {
+  const tol = 1e-7;
+  const items = [];
+  const l = getLimits(cfg);
+  items.push({
+    name: 'IT部分毛利率', req: `≥ ${fmtPct(l.itMargin)}`, val: fmtPct(m.itMargin),
+    pass: Number.isFinite(m.itMargin) && m.itMargin >= l.itMargin - tol
+  });
+  if (cfg.mode === 'coop') {
+    items.push({
+      name: '整体毛利率', req: `≥ ${fmtPct(l.overallMargin)}`, val: fmtPct(m.overallMargin),
+      pass: m.overallMargin >= l.overallMargin - tol
+    });
+    items.push({
+      name: '净现值率', req: `> ${fmtPct(cfg.highValue ? l.highNpvr : l.npvr)}`, val: fmtStrictPct(m.npvr, cfg.highValue ? l.highNpvr : l.npvr),
+      pass: m.npvr > (cfg.highValue ? l.highNpvr : l.npvr)
+    });
+    items.push({
+      name: '静态回收期', req: `< ${l.payback} 年`, val: fmtYears(m.staticPayback),
+      pass: m.staticPayback < l.payback - tol
+    });
+  } else {
+    items.push({
+      name: '内部收益率 IRR', req: `≥ ${fmtPct(l.irr)}`, val: fmtPct(m.irr),
+      pass: m.irr === Infinity || (Number.isFinite(m.irr) && m.irr >= l.irr - tol)
+    });
+    items.push({
+      name: '净现值率', req: `> ${fmtPct(cfg.highValue ? l.highNpvr : l.npvr)}`, val: fmtStrictPct(m.npvr, cfg.highValue ? l.highNpvr : l.npvr),
+      pass: m.npvr > (cfg.highValue ? l.highNpvr : l.npvr)
+    });
+    items.push({
+      name: '动态回收期', req: `< ${l.payback} 年`, val: fmtYears(m.dynamicPayback),
+      pass: m.dynamicPayback < l.payback - tol
+    });
+  }
+  if (cfg.highValue) {
+    items.push({
+      name: 'CT收入占比', req: `> ${fmtPct(l.ctShare)}`, val: fmtStrictPct(m.ctShare, l.ctShare),
+      pass: m.ctShare > l.ctShare
+    });
+    items.push({
+      name: '实际支出折算', req: `实际 = ${l.factor} × 测算`,
+      val: `${fmtMoney(actualIT)} = ${l.factor} × ${fmtMoney(nominal)}`, pass: true
+    });
+  }
+  return items;
+}
+
+function kpi(label, value, sub) {
+  return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub || ''}</div></div>`;
+}
+
+function renderAnnualTable(model, cfg) {
+  const showDep = cfg.mode === 'invest';
+  const headers = ['年份', 'IT收入', 'CT收入', 'IT支出（测算）', 'IT支出（实际）', 'CT支出'];
+  if (showDep) { headers.push('折旧'); headers.push('利润总额'); }
+  headers.push('净现金流', '折现净现金流', '累计净现金流', '累计折现');
+
+  const tdNum = (v) => `<td class="${v < 0 ? 'neg' : ''}">${fmtMoney(v)}</td>`;
+  const rows = [];
+  for (let t = 0; t < cfg.years; t++) {
+    let cells = `<td>第 ${t + 1} 年</td>`;
+    cells += tdNum(model.revIT[t]) + tdNum(model.revCT[t]);
+    cells += tdNum(model.costITNominal[t]) + tdNum(model.costITActual[t]) + tdNum(model.costCT[t]);
+    if (showDep) cells += tdNum(model.dep[t]) + tdNum(model.profit[t]);
+    cells += tdNum(model.cf[t]) + tdNum(model.pvCF[t]) + tdNum(model.cum[t]) + tdNum(model.cumD[t]);
+    rows.push(`<tr>${cells}</tr>`);
+  }
+
+  let totalCells = `<td>合计</td>`;
+  totalCells += tdNum(model.revIT.reduce((a, b) => a + b, 0));
+  totalCells += tdNum(model.revCT.reduce((a, b) => a + b, 0));
+  totalCells += tdNum(model.costITNominal.reduce((a, b) => a + b, 0));
+  totalCells += tdNum(model.costITActual.reduce((a, b) => a + b, 0));
+  totalCells += tdNum(model.costCT.reduce((a, b) => a + b, 0));
+  if (showDep) {
+    totalCells += tdNum(model.dep.reduce((a, b) => a + b, 0));
+    totalCells += tdNum(model.profit.reduce((a, b) => a + b, 0));
+  }
+  totalCells += tdNum(model.cf.reduce((a, b) => a + b, 0));
+  totalCells += tdNum(model.pvCF.reduce((a, b) => a + b, 0));
+  totalCells += '<td>—</td><td>—</td>';
+
+  return `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows.join('')}<tr class="total">${totalCells}</tr></tbody>
+      </table>
+    </div>`;
+}
+
+function infeasibleReason(res, items) {
+  const failed = items.filter(i => !i.pass).map(i => i.name);
+  if (res.reason === 'ct') {
+    return `高价值要求 CT收入/总收入 > ${fmtPct(getLimits(res.cfg).ctShare)}，当前收入结构不满足，请调整收入结构或管控要求。`;
+  }
+  if (failed.length) {
+    return `以下约束不满足：${failed.join('、')}。请调整收入、支出或项目模式。`;
+  }
+  return '在当前输入下无法同时满足全部约束，请调整参数。';
+}
+
+function renderResults(res) {
+  const cfg = res.cfg;
+  const m = res.metrics;
+  const feasible = res.feasible;
+  const isMax = res.mode === 'maxCost';
+  const isHigh = cfg.highValue;
+  const l = getLimits(cfg);
+  const nominal = isMax ? res.x : cfg.nominalIT;
+  const actualIT = nominal * (isHigh ? l.factor : 1);
+  const items = buildConstraintItems(m, cfg, nominal, actualIT);
+
+  const heroLabel = isMax ? '最大测算IT支出' : '最低IT收入';
+  const heroValue = isMax ? nominal : res.itRevenue;  // Hero 主数值：含税
+  const mdl = res.model;
+  let heroSub;
+  if (isMax) {
+    // 最大测算IT支出：Hero 显示含税，副标题给不含税分解
+    const itCostRatePct = (mdl.itCostRate * 100).toFixed(0);
+    heroSub = isHigh
+      ? `不含税 ${fmtMoney(mdl.nominalIT)} 万元（税率 ${itCostRatePct}%）· 实际IT支出 ${fmtMoney(mdl.actualIT)} 万元（不含税，${l.factor}×）`
+      : `不含税 ${fmtMoney(mdl.nominalIT)} 万元（税率 ${itCostRatePct}%）· 实际IT支出 ${fmtMoney(mdl.actualIT)} 万元（不含税）`;
+  } else {
+    // 最低IT收入：Hero 显示含税收入，副标题给不含税收入 + 支出含税/不含税
+    const itRevRatePct = (mdl.itRevRate * 100).toFixed(0);
+    const itCostRatePct = (mdl.itCostRate * 100).toFixed(0);
+    heroSub = `不含税 ${fmtMoney(mdl.itRev)} 万元（税率 ${itRevRatePct}%）· 对应IT测算支出 ${fmtMoney(mdl.nominalITInput)} 万元（含税，税率 ${itCostRatePct}%）`;
+  }
+
+  const status = feasible
+    ? `<div class="banner success"><strong>满足全部约束</strong>&nbsp;·&nbsp;${isMax
+        ? '当前收入下，测算IT支出不应超过该值'
+        : '当前支出下，IT收入不应低于该值'}</div>`
+    : `<div class="banner danger"><strong>当前条件下无可行解</strong>&nbsp;·&nbsp;${infeasibleReason(res, items)}</div>`;
+
+  const kpis = [];
+  kpis.push(kpi('整体毛利率', fmtPct(m.overallMargin), cfg.mode === 'coop' ? `约束 ≥ ${fmtPct(l.overallMargin)}` : '仅展示'));
+  kpis.push(kpi('IT毛利率', fmtPct(m.itMargin), `约束 ≥ ${fmtPct(l.itMargin)}`));
+  kpis.push(kpi('净现值率', fmtPct(m.npvr), `约束 > ${fmtPct(isHigh ? l.highNpvr : l.npvr)}`));
+  if (cfg.mode === 'coop') {
+    kpis.push(kpi('静态回收期', fmtYears(m.staticPayback), `约束 < ${l.payback} 年`));
+    kpis.push(kpi('动态回收期', fmtYears(m.dynamicPayback), '仅展示'));
+  } else {
+    kpis.push(kpi('内部收益率 IRR', fmtPct(m.irr), `约束 ≥ ${fmtPct(l.irr)}`));
+    kpis.push(kpi('动态回收期', fmtYears(m.dynamicPayback), `约束 < ${l.payback} 年`));
+    kpis.push(kpi('静态回收期', fmtYears(m.staticPayback), '仅展示'));
+  }
+  kpis.push(kpi('财务净现值 NPV', `${fmtMoney(m.npv)} 万元`, '折现率 4%'));
+  // 收入分解（不含税为主值，副标题给含税/销项税/税率）
+  kpis.push(kpi('总收入（不含税）', `${fmtMoney(m.totalRev)} 万元`,
+    `含税 ${fmtMoney(mdl.inputTotalRev)} · 销项税 ${fmtMoney(mdl.totalTaxOut)} 万元`));
+  kpis.push(kpi('IT收入（不含税）', `${fmtMoney(mdl.itRev)} 万元`,
+    `含税 ${fmtMoney(mdl.itRevInput)} · 税率 ${(mdl.itRevRate * 100).toFixed(0)}% · 销项 ${fmtMoney(mdl.taxITRev)}`));
+  kpis.push(kpi('CT收入（不含税）', `${fmtMoney(mdl.ctRev)} 万元`,
+    `含税 ${fmtMoney(mdl.ctRevInput)} · 税率 ${(mdl.ctRevRate * 100).toFixed(0)}% · 销项 ${fmtMoney(mdl.taxCTRev)}`));
+  // 支出分解（不含税为主值）
+  kpis.push(kpi('总支出（测算，不含税）', `${fmtMoney(m.totalCost)} 万元`,
+    `含税 ${fmtMoney(mdl.inputTotalCost)} · 进项税 ${fmtMoney(mdl.totalTaxIn)} 万元`));
+  kpis.push(kpi('IT支出（测算，不含税）', `${fmtMoney(mdl.nominalIT)} 万元`,
+    `含税 ${fmtMoney(mdl.nominalITInput)} · 税率 ${(mdl.itCostRate * 100).toFixed(0)}% · 进项 ${fmtMoney(mdl.taxITCost)}`));
+  kpis.push(kpi('CT支出（不含税）', `${fmtMoney(mdl.ctCost)} 万元`,
+    `含税 ${fmtMoney(mdl.ctCostInput)} · 税率 ${(mdl.ctCostRate * 100).toFixed(0)}% · 进项 ${fmtMoney(mdl.taxCTCost)}`));
+  kpis.push(kpi('应纳增值税', `${fmtMoney(mdl.totalTaxOut - mdl.totalTaxIn)} 万元`,
+    `销项 ${fmtMoney(mdl.totalTaxOut)} - 进项 ${fmtMoney(mdl.totalTaxIn)}`));
+  if (isHigh) {
+    const actualTotal = mdl.actualIT + mdl.ctCost;
+    kpis.push(kpi('总支出（实际，不含税）', `${fmtMoney(actualTotal)} 万元`,
+      `IT ${fmtMoney(mdl.actualIT)} / CT ${fmtMoney(mdl.ctCost)}`));
+  }
+  if (isHigh) {
+    kpis.push(kpi('CT收入占比', fmtPct(m.ctShare), `约束 > ${fmtPct(l.ctShare)}`));
+  }
+
+  const constraintRows = items.map(i => `
+    <tr>
+      <td>${i.name}</td>
+      <td>${i.req}</td>
+      <td>${i.val}</td>
+      <td><span class="badge ${i.pass ? 'pass' : 'fail'}">${i.pass ? '通过' : '不通过'}</span></td>
+    </tr>`).join('');
+
+  let note = '';
+  if (!feasible) {
+    if (res.reason === 'ct' && isMax) {
+      note = '<div class="small-note">以下指标为“暂不考虑CT收入占比”时的最大支出试算值；CT占比由收入结构决定，无法通过调整支出改善。</div>';
+    } else if (res.reason === 'ct') {
+      note = '<div class="small-note">以下指标为仅满足财务约束时的最低收入试算值；该收入下CT占比仍未超过所设下限。</div>';
+    } else {
+      note = '<div class="small-note">以下为边界尝试值，仅用于定位未通过项。</div>';
+    }
+  }
+
+  const annual = renderAnnualTable(res.model, cfg);
+
+  $('resultPanel').innerHTML = `
+    <div class="hero">
+      <div class="hero-badge">${feasible ? '测算完成' : '无可行解'}</div>
+      <div class="hero-label">${heroLabel}</div>
+      <div class="hero-value">${feasible ? `${fmtMoney(heroValue)}<span class="hero-unit">万元</span>` : '—'}</div>
+      <div class="hero-sub">${feasible ? heroSub : '请根据下方未通过项调整收入、支出或项目模式'}</div>
+    </div>
+    ${status}
+    ${note}
+    <div class="kpi-grid">${kpis.join('')}</div>
+    <div class="result-card">
+      <h2>约束校验</h2>
+      <table class="constraint-table">
+        <thead><tr><th style="width:28%">约束</th><th style="width:24%">管控要求</th><th style="width:28%">当前值</th><th>结果</th></tr></thead>
+        <tbody>${constraintRows}</tbody>
+      </table>
+    </div>
+    <div class="result-card">
+      <h2>分年现金流</h2>
+      ${annual}
+    </div>
+    <div class="result-card">
+      <h2>计算口径</h2>
+      <ul class="notes">
+        <li>所有金额均为协议期合计、不含税，单位万元；收入按协议期均匀确认。</li>
+        <li>非垫资合作：支出与收入同步，按年均匀；垫资合作：IT支出按表内比例分年，CT支出按年均匀。</li>
+        <li>投资模式：IT/CT支出全部发生在第一年；IT支出按直线法折旧，折旧年限可调；不计25%企业所得税。</li>
+        <li>高价值：实际IT支出 = 所设比例 × 测算IT支出，CT支出不参与折算；财务测算仍基于测算IT支出。</li>
+        <li>净现值率 = NPV / 总付现支出现值；折现率4%，按年末折现。</li>
+        <li>折旧仅影响会计利润；在“不计所得税”口径下，不影响净现金流、NPV、IRR和回收期。</li>
+      </ul>
+    </div>`;
+}
+
+function renderPlaceholder() {
+  $('resultPanel').innerHTML = `
+    <div class="result-card placeholder">
+      <div class="placeholder-icon">∑</div>
+      <h2>填写左侧参数后开始测算</h2>
+      <p>系统会在满足全部管控约束的前提下，给出最大测算IT支出或最低IT收入。</p>
+    </div>`;
+}
+
+function updateVisibility() {
+  const isAdvance = state.projectType === 'advance';
+  if (!isAdvance && state.mode === 'invest') state.mode = 'coop';
+  if (!isAdvance) state.highValue = false;
+
+  $('highValueRow').style.display = isAdvance ? '' : 'none';
+  $('highValueCheck').checked = state.highValue;
+
+  $$('#modeSeg button').forEach(b => {
+    if (b.dataset.value === 'invest') b.disabled = !isAdvance;
+    b.classList.toggle('active', b.dataset.value === state.mode);
+  });
+
+  const isAdvanceCoop = isAdvance && state.mode === 'coop';
+  const isAdvanceAny = isAdvance;
+  const modeB = state.direction === 'costToRev';
+  $('itRevenueRow').style.display = '';
+  $('itRevenueInput').parentElement.style.display = modeB ? 'none' : '';
+  $('itRevenueRow').querySelector('.hint').style.display = modeB ? 'none' : '';
+  $('itRevenueRow').querySelector('.label').textContent = modeB ? 'IT收入税率' : 'IT收入（协议期合计，含税）';
+  if (modeB) { $('itRevenueInput').parentElement.style.display = 'flex'; $('itRevenueInput').style.display = 'none'; $('itRevenueInput').nextElementSibling.style.display = 'none'; } else { $('itRevenueInput').style.display = ''; $('itRevenueInput').nextElementSibling.style.display = ''; }
+  $('itCostRow').style.display = modeB ? '' : 'none';
+  $('revScheduleSection').style.display = isAdvanceAny ? '' : 'none';
+  $('scheduleSection').style.display = isAdvanceCoop ? '' : 'none';
+  $('depLifeRow').style.display = state.mode === 'invest' ? '' : 'none';
+
+  $('itCostHint').textContent = state.highValue
+    ? '实际IT支出按下方折算比例计算；CT支出不参与折算。'
+    : '实际IT支出 = 测算支出。';
+
+  $$('#projectTypeSeg button').forEach(b => b.classList.toggle('active', b.dataset.value === state.projectType));
+  $$('#directionSeg button').forEach(b => b.classList.toggle('active', b.dataset.value === state.direction));
+
+  let modeHint = '';
+  if (!isAdvance) {
+    modeHint = '非垫资类仅支持合作服务模式；收入、支出均按协议期均匀确认。';
+  } else if (state.mode === 'coop') {
+    modeHint = '垫资类合作服务模式；IT收入、IT支出均按分年表比例分配，CT收入/CT支出按年均匀。';
+  } else {
+    modeHint = '垫资类投资模式；IT收入按分年表比例分配，IT/CT支出全部发生在第一年，折旧年限可调。';
+  }
+  $('modeHint').textContent = modeHint;
+}
+
+function padSchedule(arr, years) {
+  if (arr.length === years) return arr;
+  const old = arr;
+  const res = new Array(years).fill(0);
+  for (let i = 0; i < Math.min(years, old.length); i++) res[i] = Number(old[i]) || 0;
+  return res;
+}
+
+function renderWeightTable(stateArr, bodyId, sumId, cssClass) {
+  $('' + bodyId).innerHTML = stateArr.map((v, i) => `
+    <tr>
+      <td>第 ${i + 1} 年</td>
+      <td>
+        <div class="pct-cell">
+          <input class="${cssClass}" data-index="${i}" type="number" min="0" max="100" step="0.1" value="${v}">
+          <span class="pct-unit">%</span>
+        </div>
+      </td>
+    </tr>`).join('');
+  renderWeightTotal(stateArr, sumId);
+}
+
+function renderWeightTotal(stateArr, sumId) {
+  const total = stateArr.reduce((a, b) => a + (Number(b) || 0), 0);
+  const ok = Math.abs(total - 100) < 0.5;
+  const cls = ok ? 'ok' : (total === 0 ? '' : 'warn');
+  $(sumId).innerHTML = `<span class="${cls}">${total.toFixed(1)}%</span>（合计应为 100%）`;
+}
+
+function renderRevSchedule() {
+  state.revSchedule = padSchedule(state.revSchedule, state.years);
+  renderWeightTable(state.revSchedule, 'revScheduleBody', 'revScheduleSum', 'rev-weight-input');
+}
+
+function renderCostSchedule() {
+  state.costSchedule = padSchedule(state.costSchedule, state.years);
+  renderWeightTable(state.costSchedule, 'costScheduleBody', 'costScheduleSum', 'cost-weight-input');
+}
+
+function run() {
+  state.lastResult = null;
+  state.years = clampInt($('yearsInput').value);
+  state.itRevRate = parseFloat($('itRevRateSel').value) || 0;
+  state.ctRevRate = parseFloat($('ctRevRateSel').value) || 0;
+  state.itCostRate = parseFloat($('itCostRateSel').value) || 0;
+  state.ctCostRate = parseFloat($('ctCostRateSel').value) || 0;
+  state.ctRevenue = Math.max(0, num($('ctRevenueInput').value));
+  state.ctCost = Math.max(0, num($('ctCostInput').value));
+  state.itRevenue = Math.max(0, num($('itRevenueInput').value));
+  state.itCost = Math.max(0, num($('itCostInput').value));
+  state.depLife = clampInt($('depLifeInput').value, 1, 20);
+  state.revSchedule = $$('.rev-weight-input').map(inp => Math.max(0, num(inp.value)));
+  state.costSchedule = $$('.cost-weight-input').map(inp => Math.max(0, num(inp.value)));
+
+  const mode = state.projectType === 'nonAdvance' ? 'coop' : state.mode;
+  const highValue = state.projectType === 'advance' && state.highValue;
+  const isAdvanceCoop = state.projectType === 'advance' && mode === 'coop';
+  if (!savedLimits) { $('resultPanel').innerHTML='<div class="banner danger">管控要求未加载，请刷新页面重试。</div>'; return; }
+  const limits={...savedLimits, payback:savedLimits.payback ?? state.years};
+  const cfgBase = {
+    limits,
+    projectType: state.projectType,
+    mode,
+    years: state.years,
+    highValue,
+    discount: 0.04,
+    depLife: state.depLife,
+    // 税率（传入 buildModel，含税 → 不含税转换用）
+    itRevRate: state.itRevRate,
+    ctRevRate: state.ctRevRate,
+    itCostRate: state.itCostRate,
+    ctCostRate: state.ctCostRate,
+    ctRevenue: state.ctRevenue,
+    ctCost: state.ctCost
+  };
+
+  if (cfgBase.years < 1) {
+    $('resultPanel').innerHTML = `<div class="banner danger">协议期至少为1年。</div>`;
+    return;
+  }
+  if (state.direction === 'revToCost' && state.itRevenue + state.ctRevenue <= 0) {
+    $('resultPanel').innerHTML = `<div class="banner danger">收入合计需大于0，才能测算最大支出。</div>`;
+    return;
+  }
+
+  let result;
+  // 垫资模式下收集分年权重（空数组/null 让 buildModel 自动均匀）
+  const revSched = state.projectType === 'advance' && state.revSchedule.some(v => v > 0)
+    ? state.revSchedule : null;
+  const costSched = isAdvanceCoop && state.costSchedule.some(v => v > 0)
+    ? state.costSchedule : null;
+
+  if (state.direction === 'revToCost') {
+    const cfg = { ...cfgBase, itRevenue: state.itRevenue, revSchedule: revSched, costSchedule: costSched };
+    result = solveMaxCost(cfg);
+  } else {
+    const nominalIT = isAdvanceCoop
+      ? state.itCost  // 最低收入方向：垫资合作的IT支出总额从总额输入框取，分年表是权重
+      : state.itCost;
+    const cfg = { ...cfgBase, nominalIT, revSchedule: revSched, costSchedule: costSched };
+    result = solveMinRevenue(cfg);
+  }
+  state.lastResult = result;
+  renderResults(result);
+}
+
+$('projectTypeSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  state.projectType = btn.dataset.value;
+  if (state.projectType === 'nonAdvance') {
+    state.mode = 'coop';
+    state.highValue = false;
+  }
+  updateVisibility();
+  renderRevSchedule();
+  renderCostSchedule();
+});
+
+$('modeSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn || btn.disabled) return;
+  state.mode = btn.dataset.value;
+  updateVisibility();
+});
+
+$('directionSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  state.direction = btn.dataset.value;
+  updateVisibility();
+});
+
+$('yearsInput').addEventListener('change', () => {
+  state.years = clampInt($('yearsInput').value);
+  $('yearsInput').value = state.years;
+  state.revSchedule = padSchedule(state.revSchedule, state.years);
+  state.costSchedule = padSchedule(state.costSchedule, state.years);
+  renderRevSchedule();
+  renderCostSchedule();
+});
+
+$('revSplitBtn').addEventListener('click', () => {
+  const years = state.years;
+  const avg = Math.round(100 / years * 10) / 10;
+  const arr = new Array(years).fill(avg);
+  // 最后一年补差让合计=100
+  const diff = Math.round((100 - avg * years) * 10) / 10;
+  arr[years - 1] = Math.round((avg + diff) * 10) / 10;
+  state.revSchedule = arr;
+  renderRevSchedule();
+});
+
+$('costSplitBtn').addEventListener('click', () => {
+  const years = state.years;
+  const avg = Math.round(100 / years * 10) / 10;
+  const arr = new Array(years).fill(avg);
+  const diff = Math.round((100 - avg * years) * 10) / 10;
+  arr[years - 1] = Math.round((avg + diff) * 10) / 10;
+  state.costSchedule = arr;
+  renderCostSchedule();
+});
+
+// 动态绑定 input 事件（委托到 resultPanel 父容器，因为分年表 body 在左侧）
+document.addEventListener('input', (e) => {
+  if (e.target.classList.contains('rev-weight-input')) {
+    state.revSchedule[Number(e.target.dataset.index)] = num(e.target.value);
+    renderWeightTotal(state.revSchedule, 'revScheduleSum');
+  } else if (e.target.classList.contains('cost-weight-input')) {
+    state.costSchedule[Number(e.target.dataset.index)] = num(e.target.value);
+    renderWeightTotal(state.costSchedule, 'costScheduleSum');
+  }
+});
+
+$('highValueCheck').addEventListener('change', () => {
+  state.highValue = $('highValueCheck').checked;
+  updateVisibility();
+});
+
+$('itRevRateSel').addEventListener('change', () => { state.itRevRate = parseFloat($('itRevRateSel').value) || 0; });
+$('ctRevRateSel').addEventListener('change', () => { state.ctRevRate = parseFloat($('ctRevRateSel').value) || 0; });
+$('itCostRateSel').addEventListener('change', () => { state.itCostRate = parseFloat($('itCostRateSel').value) || 0; });
+$('ctCostRateSel').addEventListener('change', () => { state.ctCostRate = parseFloat($('ctCostRateSel').value) || 0; });
+
+['ctRevenueInput', 'ctCostInput', 'itRevenueInput', 'itCostInput'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    const key = id.replace('Input', '');
+    state[key] = Math.max(0, num($(id).value));
+  });
+});
+
+$('depLifeInput').addEventListener('input', () => {
+  state.depLife = clampInt($('depLifeInput').value, 1, 20);
+});
+
+$('runBtn').addEventListener('click', run);
+function buildExportReport(result, direction, styleText, resultHtml, exportedAt) {
+  const c = result.cfg;
+  const rows = [
+    ['项目类型', c.projectType === 'advance' ? '垫资类' : '非垫资类'],
+    ['项目模式', c.mode === 'invest' ? '投资模式' : '合作服务模式'],
+    ['测算方向', direction === 'revToCost' ? '收入 → 最大支出' : '支出 → 最低收入'],
+    ['协议期', c.years + ' 年'], ['高价值项目', c.highValue ? '是' : '否'],
+    ['折现率', (c.discount * 100).toFixed(2) + '%'],
+    ['CT收入（含税）', c.ctRevenue + ' 万元'], ['CT支出（含税）', c.ctCost + ' 万元'],
+    direction === 'revToCost' ? ['已知IT收入（含税）', c.itRevenue + ' 万元'] : ['已知IT支出（含税）', c.nominalIT + ' 万元'],
+    ['收入税率 IT / CT', (c.itRevRate * 100).toFixed(0) + '% / ' + (c.ctRevRate * 100).toFixed(0) + '%'],
+    ['支出税率 IT / CT', (c.itCostRate * 100).toFixed(0) + '% / ' + (c.ctCostRate * 100).toFixed(0) + '%']
+  ];
+  const l=getLimits(c), percent=v=>(v*100).toFixed(2)+'%'; rows.push(['IT毛利率下限',percent(l.itMargin)],['整体毛利率下限',percent(l.overallMargin)],['净现值率下限',percent(c.highValue?l.highNpvr:l.npvr)],['回收期上限',l.payback+' 年']);
+  if(c.mode==='invest')rows.push(['内部收益率下限',percent(l.irr)]); if(c.highValue)rows.push(['CT收入占比下限',percent(l.ctShare)],['实际IT支出折算比例',percent(l.factor)]);
+  if (c.mode === 'invest') rows.push(['折旧年限', c.depLife + ' 年']);
+  if (c.projectType === 'advance') rows.push(['分年收入比例', c.revSchedule ? c.revSchedule.join('、') + ' %（计算时按合计归一化）' : '平均分配']);
+  if (c.projectType === 'advance' && c.mode === 'coop') rows.push(['分年支出比例', c.costSchedule ? c.costSchedule.join('、') + ' %（计算时按合计归一化）' : '平均分配']);
+  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>ICT项目收益测算结果</title><style>' + styleText + '</style></head><body style="padding:24px"><h1>ICT项目收益测算结果</h1><p>导出时间：' + exportedAt + '</p><h2>测算参数</h2><table class="data-table"><tbody>' + rows.map(([k,v]) => '<tr><th>' + k + '</th><td>' + v + '</td></tr>').join('') + '</tbody></table><h2>测算结果</h2>' + resultHtml + '<p>金额单位及税务口径以各项标注为准。</p></body></html>';
+}
+$('exportBtn').addEventListener('click', () => {
+  run();
+  if (!state.lastResult) { alert('请先输入有效的测算数据'); return; }
+  const html = buildExportReport(state.lastResult, state.direction, document.querySelector('style').textContent, $('resultPanel').innerHTML, new Date().toLocaleString('zh-CN'));
+  const url = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'ICT项目收益测算结果.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+});
+
+$('resetBtn').addEventListener('click', () => {
+  Object.assign(state, {
+    projectType: 'nonAdvance', mode: 'coop', years: 5, highValue: false, direction: 'revToCost',
+    itRevRate: 0.06, ctRevRate: 0.06, itCostRate: 0.06, ctCostRate: 0.06,
+    ctRevenue: 0, ctCost: 0, itRevenue: 0, itCost: 0, depLife: 5,
+    revSchedule: [0, 0, 0, 0, 0], costSchedule: [0, 0, 0, 0, 0], lastResult: null
+  });
+  if (savedLimits) displayLimits();
+  $('yearsInput').value = 5;
+  $('ctRevenueInput').value = 0;
+  $('ctCostInput').value = 0;
+  $('itRevenueInput').value = 0;
+  $('itCostInput').value = 0;
+  $('depLifeInput').value = 5;
+  $('highValueCheck').checked = false;
+  $('ctRevRateSel').value = 0.06;
+  $('ctCostRateSel').value = 0.06;
+  $('itRevRateSel').value = 0.06;
+  $('itCostRateSel').value = 0.06;
+  updateVisibility();
+  renderRevSchedule();
+  renderCostSchedule();
+  renderPlaceholder();
+});
+
+
+const limitFields={itMargin:'limitItMargin',overallMargin:'limitOverallMargin',npvr:'limitNpvr',highNpvr:'limitHighNpvr',irr:'limitIrr',ctShare:'limitCtShare',payback:'limitPayback',factor:'limitFactor'};
+let savedLimits=null, canEditLimits=false;
+const authHeaders=()=>({'Authorization':'Bearer '+(sessionStorage.getItem('bizopp.session')||'')});
+function displayLimits(){
+  for(const [key,id] of Object.entries(limitFields)){
+    const el=$(id), value=savedLimits[key];
+    el.value=value==null?'':(key==='payback'?value:Number((value*100).toFixed(8)));
+    el.disabled=!canEditLimits;
+  }
+  $('saveLimits').hidden=!canEditLimits;
+}
+async function loadLimits(){
+  try {
+    const [response,me]=await Promise.all([fetch('/api/calculator-limits',{headers:authHeaders()}),fetch('/api/auth/me',{headers:authHeaders()})]);
+    if(!response.ok||!me.ok)throw new Error('加载失败');
+    savedLimits=await response.json();
+    canEditLimits=(await me.json()).role==='ADMIN';
+    displayLimits();
+    $('limitsStatus').textContent=canEditLimits?'修改后点击保存，对所有用户生效。':'管控要求由管理员统一设置。';
+  } catch(e){$('limitsStatus').textContent='管控要求加载失败，请检查登录状态并刷新页面。';}
+}
+$('saveLimits').addEventListener('click',async()=>{
+  try {
+    const values={};
+    for(const [key,id] of Object.entries(limitFields)){
+      const raw=$(id).value.trim();
+      if(raw==='' && key!=='payback') throw new Error('请完整填写管控要求');
+      values[key]=raw===''?null:(key==='payback'?Number(raw):Number(raw)/100);
+      if(values[key]!==null && !Number.isFinite(values[key]))throw new Error('请检查数值');
+    }
+    const response=await fetch('/api/calculator-limits',{method:'PUT',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify(values)});
+    if(!response.ok)throw new Error('保存失败，请检查数值范围及管理员权限');
+    savedLimits=await response.json();displayLimits();
+    $('limitsStatus').textContent='已保存，对所有用户生效。';
+  }catch(e){$('limitsStatus').textContent=e.message||'保存失败，请稍后重试。';}
+});
+loadLimits();
+
+updateVisibility();
+renderRevSchedule();
+renderCostSchedule();
+renderPlaceholder();
+</script>
+</body>
+</html>

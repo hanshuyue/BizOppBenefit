@@ -1,0 +1,1 @@
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"><mirrors><mirror><id>public</id><mirrorOf>*</mirrorOf><url>https://maven.aliyun.com/repository/public</url></mirror></mirrors></settings>

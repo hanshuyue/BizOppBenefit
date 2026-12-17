@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>模型设置交互验证</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body><main style="max-width:900px;margin:24px auto;font-family:Arial,sans-serif"><p style="padding:12px;background:#fff3d5">交互验证页面：使用隔离的模拟配置，不连接真实模型，不保存到服务器。</p><div id="app"></div></main>
+<script type="module">
+import {createApp} from 'vue'
+import 'element-plus/dist/index.css'
+import ModelSettings from '/src/components/ModelSettings.vue'
+import {installElementComponents} from '/src/element.ts'
+import {api} from '/src/api/client.ts'
+let catalog={activeModelId:'preview',models:[{id:'preview',name:'DeepSeek 日常问答',baseUrl:'https://api.deepseek.com',model:'deepseek-chat',hasKey:true}]}
+api.defaults.adapter=async config=>{
+ let data={}
+ if(config.url==='/model-settings'&&config.method==='get')data=structuredClone(catalog)
+ else if(config.url==='/model-settings'&&config.method==='put'){
+  const input=JSON.parse(config.data);catalog={...input,models:input.models.map(({apiKey,...profile})=>({...profile,hasKey:true}))}
+ }else if(config.url==='/model-settings/available-models'){
+  await new Promise(resolve=>setTimeout(resolve,3000));data={models:['deepseek-chat','deepseek-reasoner','preview-custom-model']}
+ }else if(config.url==='/model-settings/test')data={reply:'隔离测试成功'}
+ else throw new Error('验证页不允许此请求')
+ return {data,status:200,statusText:'OK',headers:{},config}
+}
+const app=createApp(ModelSettings);installElementComponents(app);app.mount('#app')
+</script></body></html>

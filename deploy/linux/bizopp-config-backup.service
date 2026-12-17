@@ -1,0 +1,22 @@
+[Unit]
+Description=BizOppBenefit encrypted configuration backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=bizopp-config-backup
+Group=bizopp-config-backup
+StateDirectory=bizopp-config-backups bizopp-config-backup-keyring
+StateDirectoryMode=0700
+LoadCredential=app.env:/etc/bizopp/app.env
+LoadCredential=deepseek.properties:/var/lib/bizopp/data/deepseek.properties
+Environment=BACKUP_DIR=/var/lib/bizopp-config-backups
+Environment=GNUPGHOME=/var/lib/bizopp-config-backup-keyring
+EnvironmentFile=/etc/bizopp/backup.env
+ExecStart=/opt/bizopp/bin/backup-config-from-credentials.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict

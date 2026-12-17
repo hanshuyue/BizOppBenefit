@@ -1,0 +1,18 @@
+[Unit]
+Description=Check BizOppBenefit encrypted backup age and checksum
+After=bizopp-backup.service
+
+[Service]
+Type=oneshot
+User=bizopp-backup
+Group=bizopp-backup
+StateDirectory=bizopp-backups
+StateDirectoryMode=0700
+Environment=BACKUP_DIR=/var/lib/bizopp-backups
+Environment=MAX_AGE_SECONDS=172800
+ExecStart=/opt/bizopp/bin/verify-latest-backup.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict

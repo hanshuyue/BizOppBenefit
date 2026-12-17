@@ -1,0 +1,5 @@
+# Template only. Install as /etc/bizopp/backup.cnf with restricted permissions.
+[client]
+host=127.0.0.1
+user=REPLACE_WITH_BACKUP_USER
+password=REPLACE_WITH_BACKUP_PASSWORD

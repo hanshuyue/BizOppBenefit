@@ -1,0 +1,28 @@
+[Unit]
+Description=BizOppBenefit application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bizopp
+Group=bizopp
+StateDirectory=bizopp
+WorkingDirectory=/var/lib/bizopp
+EnvironmentFile=/etc/bizopp/app.env
+Environment=SPRING_PROFILES_ACTIVE=mysql
+Environment=SERVER_ADDRESS=127.0.0.1
+Environment=SERVER_PORT=8081
+Environment=APP_BACKUP_STATUS_ENABLED=false
+ExecStart=/usr/bin/java -jar /opt/bizopp/app.jar
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

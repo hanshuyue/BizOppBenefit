@@ -1,0 +1,52 @@
+/* Shared desktop workspace and sign-in identity */
+.brand-symbol,.side-icon{
+  display:grid;place-items:center;flex:none;border-radius:11px;
+  background:linear-gradient(145deg,#358aff,#205bd7 60%,#1942aa);
+  box-shadow:inset 0 1px 1px #ffffff52,0 4px 10px #2458b831;
+}
+.workspace-header .workspace-path{display:flex;align-items:center;gap:7px;color:var(--text-sub)}
+.workspace-path svg{width:14px;height:14px;flex:none}
+.workspace-path svg+svg{width:12px;height:12px;color:#7084a0}
+.workspace-path span{min-width:0;overflow-wrap:anywhere}
+.workspace-header .profile{flex:none;border-color:var(--border);box-shadow:0 2px 8px #193a7508}
+.profile .profile-info small{font-size:12px}
+.workspace .content-panel{border-radius:16px}
+.workspace .bar h2{color:var(--text-main);line-height:1.45}
+.workspace .hint{color:var(--text-sub);line-height:1.6}
+.workspace .bar .hint{margin-top:5px}
+.workspace .el-button:not(.is-link,.is-text,.is-circle,.is-round,.el-button--small){min-height:34px}
+.workspace .el-button--primary:not(.is-text,.is-link,.is-plain,.is-disabled),
+.el-dialog__footer .el-button--primary:not(.is-disabled){
+  box-shadow:0 2px 5px #174cb723,inset 0 1px 0 #ffffff20;
+  background-image:linear-gradient(#ffffff0b,transparent);
+}
+.workspace .el-input__wrapper.is-focus,.workspace .el-select__wrapper.is-focused{
+  box-shadow:0 0 0 1px var(--brand) inset,0 0 0 3px #205bd712;
+}
+.workspace .el-table th.el-table__cell{padding-block:11px}
+.workspace .el-table td.el-table__cell{padding-block:10px}
+.workspace .el-table .el-table__empty-block{min-height:122px}
+.workspace .el-pagination{flex-wrap:wrap;row-gap:8px;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.workspace .el-pagination .el-pager li{border-radius:7px;font-weight:500}
+.workspace .el-pagination .el-pager li.is-active{background:#e7f0ff;color:#154ab3;font-weight:600}
+.el-dialog:not(.is-fullscreen),.el-message-box{
+  --el-dialog-border-radius:16px;--el-messagebox-border-radius:16px;
+  --el-dialog-box-shadow:0 20px 80px #12335a2b;
+}
+.el-dialog .el-dialog__header{padding-bottom:16px}
+.el-dialog .el-dialog__title{font-size:18px;color:var(--text-main);font-weight:600}
+.el-dialog .el-dialog__footer{border-top:1px solid #e7edf6;padding-top:14px;margin-top:12px}
+.app-shell :is(a,button):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:700px){
+  .workspace-header{gap:8px;align-items:flex-start}
+  .workspace-header .workspace-path{display:none}
+  .workspace-header .profile{padding:4px;gap:4px}
+  .profile .profile-logout{padding:0 7px}
+  .profile-logout .logout-label,.profile .profile-logout .el-icon+span{display:none}
+  .workspace .content-panel{padding:14px;border-radius:12px}
+}
+@media(max-width:510px){
+  .workspace-header .profile-info{display:none}
+  .workspace-header .profile-avatar{width:30px;height:30px}
+  .workspace .el-pagination{justify-content:flex-start;overflow-x:auto}
+}

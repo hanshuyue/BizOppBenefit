@@ -1,0 +1,19 @@
+[Unit]
+Description=Check BizOppBenefit encrypted configuration backup
+After=bizopp-config-backup.service
+
+[Service]
+Type=oneshot
+User=bizopp-config-backup
+Group=bizopp-config-backup
+StateDirectory=bizopp-config-backups
+StateDirectoryMode=0700
+Environment=BACKUP_DIR=/var/lib/bizopp-config-backups
+Environment=BACKUP_KIND=configuration
+Environment=MAX_AGE_SECONDS=172800
+ExecStart=/opt/bizopp/bin/verify-latest-backup.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict

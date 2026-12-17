@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily BizOppBenefit database backup
+
+[Timer]
+OnCalendar=*-*-* 12:00:00
+Persistent=true
+Unit=bizopp-backup.service
+
+[Install]
+WantedBy=timers.target

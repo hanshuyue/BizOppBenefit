@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodically check BizOppBenefit encrypted backups
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+Unit=bizopp-backup-check.service
+
+[Install]
+WantedBy=timers.target

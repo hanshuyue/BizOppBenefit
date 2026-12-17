@@ -1,0 +1,68 @@
+{
+    "name" : "商机管理移动端",
+    "appid" : "__UNI__0F7D097",
+    "description" : "商机管理平台移动端",
+    "versionName" : "0.1.0",
+    "versionCode" : "100",
+    "transformPx" : false,
+    "h5" : {
+        "router" : {
+            "mode" : "hash"
+        }
+    },
+    "app-plus" : {
+        "usingComponents" : true,
+        "distribute" : {
+            "ios" : {
+                "privacyDescription" : {
+                    "NSCameraUsageDescription" : "用于拍摄并上传账号头像或方案图片附件。",
+                    "NSPhotoLibraryUsageDescription" : "用于选择并上传账号头像或方案图片附件。",
+                    "NSMicrophoneUsageDescription" : "启用语音录入后，用于识别商机名称和内容。"
+                },
+                "dSYMs" : false
+            },
+            "icons" : {
+                "android" : {
+                    "mdpi" : "static/app-icons-v3/icon-48.png",
+                    "hdpi" : "static/app-icons-v3/icon-72.png",
+                    "xhdpi" : "static/app-icons-v3/icon-96.png",
+                    "xxhdpi" : "static/app-icons-v3/icon-144.png",
+                    "xxxhdpi" : "static/app-icons-v3/icon-192.png"
+                },
+                "ios" : {
+                    "appstore" : "static/app-icons-v3/icon-1024.png",
+                    "iphone" : {
+                        "app@2x" : "static/app-icons-v3/icon-120.png",
+                        "app@3x" : "static/app-icons-v3/icon-180.png",
+                        "spotlight@2x" : "static/app-icons-v3/icon-80.png",
+                        "spotlight@3x" : "static/app-icons-v3/icon-120.png",
+                        "settings@2x" : "static/app-icons-v3/icon-58.png",
+                        "settings@3x" : "static/app-icons-v3/icon-87.png",
+                        "notification@2x" : "static/app-icons-v3/icon-40.png",
+                        "notification@3x" : "static/app-icons-v3/icon-60.png"
+                    },
+                    "ipad" : {
+                        "app" : "static/app-icons-v3/icon-76.png",
+                        "app@2x" : "static/app-icons-v3/icon-152.png",
+                        "proapp@2x" : "static/app-icons-v3/icon-167.png",
+                        "spotlight" : "static/app-icons-v3/icon-40.png",
+                        "spotlight@2x" : "static/app-icons-v3/icon-80.png",
+                        "settings" : "static/app-icons-v3/icon-29.png",
+                        "settings@2x" : "static/app-icons-v3/icon-58.png",
+                        "notification" : "static/app-icons-v3/icon-20.png",
+                        "notification@2x" : "static/app-icons-v3/icon-40.png"
+                    }
+                }
+            }
+        }
+    },
+    "mp-weixin" : {
+        "appid" : "",
+        "setting" : {
+            "urlCheck" : true
+        }
+    },
+    "vueVersion" : "3",
+    "locale" : "zh-Hans",
+    "fallbackLocale" : "zh-Hans"
+}

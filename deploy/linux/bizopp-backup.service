@@ -1,0 +1,22 @@
+[Unit]
+Description=BizOppBenefit MySQL backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=bizopp-backup
+Group=bizopp-backup
+StateDirectory=bizopp-backups bizopp-backup-keyring
+StateDirectoryMode=0700
+Environment=BACKUP_DIR=/var/lib/bizopp-backups
+Environment=MYSQL_CONFIG=/etc/bizopp/backup.cnf
+Environment=MYSQL_DATABASE=bizopp_benefit
+Environment=GNUPGHOME=/var/lib/bizopp-backup-keyring
+EnvironmentFile=/etc/bizopp/backup.env
+ExecStart=/opt/bizopp/bin/backup-mysql.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict

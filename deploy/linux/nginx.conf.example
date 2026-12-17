@@ -1,0 +1,30 @@
+# Include once inside nginx http {}. This example is loopback-only by design.
+# Provide a trusted TLS terminator and explicit access policy before remote use.
+limit_req_zone $binary_remote_addr zone=bizopp_login:10m rate=10r/m;
+
+server {
+    listen 127.0.0.1:8088;
+    server_name localhost;
+    root /var/www/bizopp;
+    index index.html;
+    client_max_body_size 51m;
+
+    location ~ ^/api/auth/(login|register)$ {
+        limit_req zone=bizopp_login burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8081;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 180s;
+    }
+    location /api/ {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 180s;
+    }
+    location /internal/ { return 404; }
+    location / { try_files $uri $uri/ /index.html; }
+}

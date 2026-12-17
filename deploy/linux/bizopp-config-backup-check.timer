@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodically check BizOppBenefit encrypted configuration backup
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=6h
+Unit=bizopp-config-backup-check.service
+
+[Install]
+WantedBy=timers.target
